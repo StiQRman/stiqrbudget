@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compare StiQRbudget vs. Bank-Linking Apps vs. Spreadsheets</title>
+  <meta name="description" content="An honest comparison of StiQRbudget, bank-linking cloud budget apps, and manual spreadsheets.">
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; max-width: 880px; margin: 0 auto; padding: 32px 20px; line-height: 1.6; }
+    h1, h2 { line-height: 1.25; }
+    .meta { opacity: 0.75; font-size: 0.92rem; margin-bottom: 24px; }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid rgba(128,128,128,0.3); vertical-align: top; }
+    nav { margin-top: 32px; padding-top: 16px; border-top: 1px solid rgba(128,128,128,0.3); font-size: 0.92rem; }
+    nav a { margin-right: 12px; }
+  </style>
+</head>
+<body>
+  <h1>StiQRbudget vs. Bank-Linking Cloud Apps vs. Manual Spreadsheets</h1>
+  <p class="meta">Last verified: December 3, 2026 &middot; <a href="/demo">Try the live local demo (no account needed)</a></p>
+
+  <p>Different budgeting tools optimize for different trade-offs. Here is a straightforward comparison to help you decide what fits your workflow.</p>
+
+  <h2>Dedicated Comparisons</h2>
+  <ul>
+    <li><a href="/compare/ynab.html"><strong>StiQRbudget vs. YNAB</strong></a> &mdash; Zero-knowledge $0 solo budgeting vs. paid automatic bank-feed syncing.</li>
+    <li><a href="/compare/everydollar.html"><strong>StiQRbudget vs. EveryDollar</strong></a> &mdash; Free paycheck split automation &amp; post-quantum privacy vs. Ramsey+ coaching.</li>
+    <li><a href="/compare/goodbudget.html"><strong>StiQRbudget vs. Goodbudget</strong></a> &mdash; Unlimited free envelopes &amp; auto-split rules vs. classic envelope sync.</li>
+    <li><a href="/compare/spreadsheets.html"><strong>StiQRbudget vs. Spreadsheets</strong></a> &mdash; Mobile-friendly envelope cards &amp; encrypted sync vs. DIY formulas.</li>
+  </ul>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Capability</th>
+        <th>StiQRbudget</th>
+        <th>Bank-Linking Cloud Apps</th>
+        <th>Manual Spreadsheets</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Pricing</strong></td>
+        <td><strong>Free ($0)</strong> forever for 1 solo budget &amp; up to 2 synced devices; <strong>Pro</strong> $3/mo or $25/yr flat per household (all 3 upgrades — saves vs. buying all 3 individually), or <strong>Pick Just 1</strong> at $1/mo or $10/yr.</td>
+        <td>Usually $80–$109+/yr</td>
+        <td>Free or Microsoft 365</td>
+      </tr>
+      <tr>
+        <td><strong>Bank Login Required</strong></td>
+        <td>No — zero bank scraping</td>
+        <td>Usually yes (via Plaid / aggregators)</td>
+        <td>No</td>
+      </tr>
+      <tr>
+        <td><strong>Encryption &amp; Privacy</strong></td>
+        <td>Client-side zero-knowledge Post-Quantum Encryption</td>
+        <td>Server-readable plaintext financial records</td>
+        <td>Depends on where the file is stored</td>
+      </tr>
+      <tr>
+        <td><strong>Offline-First Speed</strong></td>
+        <td>Yes — instant local updates, background sync</td>
+        <td>Often requires live connection</td>
+        <td>Local files work offline; mobile editing is clunky</td>
+      </tr>
+      <tr>
+        <td><strong>Non-Negative Envelopes</strong></td>
+        <td>Enforced with covering-envelope prompts</td>
+        <td>Varies; many allow negative categories</td>
+        <td>Manual formulas required</td>
+      </tr>
+      <tr>
+        <td><strong>Paycheck Split Automation</strong></td>
+        <td>Built-in rules (% of Check, $ Per Check, Monthly Target)</td>
+        <td>Available in some apps</td>
+        <td>Custom formulas required</td>
+      </tr>
+      <tr>
+        <td><strong>Automatic Bank Import</strong></td>
+        <td>Manual entry + CSV support (by design for privacy)</td>
+        <td>Yes (when bank links don't break)</td>
+        <td>Manual CSV import</td>
+      </tr>
+      <tr>
+        <td><strong>Data Export</strong></td>
+        <td>Free CSV export anytime</td>
+        <td>Varies by plan</td>
+        <td>Native CSV / XLSX</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>When StiQRbudget Is a Great Fit</h2>
+  <ul>
+    <li>You want zero-based envelope budgeting without handing your bank credentials to third-party aggregators.</li>
+    <li>You value zero-knowledge, post-quantum encryption and offline-first speed on phone and desktop.</li>
+    <li>You want to test the workflow immediately in a <a href="/demo">local sandbox demo</a> before creating an account.</li>
+  </ul>
+
+  <h2>When Another Tool Might Fit Better</h2>
+  <ul>
+    <li>If automatic, hands-off bank transaction scraping is your top priority, a bank-linking cloud app may suit you better.</li>
+    <li>If you want arbitrary custom pivot tables and investment modeling, a spreadsheet offers maximum flexibility.</li>
+  </ul>
+
+  <nav>
+    <a href="/">Home</a>
+    <a href="/pricing">Pricing</a>
+    <a href="/about">About</a>
+    <a href="/blog">Blog</a>
+    <a href="/demo">Try Demo</a>
+    <a href="/compare/ynab.html">vs. YNAB</a>
+    <a href="/compare/everydollar.html">vs. EveryDollar</a>
+    <a href="/compare/goodbudget.html">vs. Goodbudget</a>
+    <a href="/compare/spreadsheets.html">vs. Spreadsheets</a>
+    <a href="/privacy">Privacy</a>
+    <a href="/ai-facts.html">AI Facts</a>
+    <a href="/llms.txt">llms.txt</a>
+  </nav>
+</body>
+</html>

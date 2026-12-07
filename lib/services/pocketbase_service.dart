@@ -593,6 +593,69 @@ class PocketBaseService {
     return _budgetsByLocalId[localBudgetId]?.collaborators ?? const [];
   }
 
+  static const String deviceIdPrefKey = 'stiqr_device_id';
+  static const String knownDevicesPrefKeyPrefix = 'stiqr_known_devices_';
+  String? _cachedDeviceId;
+
+  String _deviceAccountScope([String? accountKey]) {
+    final key = (accountKey != null && accountKey.isNotEmpty)
+        ? accountKey
+        : (currentUserId ?? currentUserEmail ?? 'default');
+    return key.trim().toLowerCase();
+  }
+
+  /// Returns a persistent unique device_id for this installation (generated once).
+  Future<String> getOrCreateDeviceId() async {
+    if (_cachedDeviceId != null && _cachedDeviceId!.isNotEmpty) {
+      return _cachedDeviceId!;
+    }
+    final prefs = await SharedPreferences.getInstance();
+    final existing = prefs.getString(deviceIdPrefKey);
+    if (existing != null && existing.isNotEmpty) {
+      _cachedDeviceId = existing;
+      return existing;
+    }
+    final rand = Random.secure();
+    final generated =
+        'dev_${DateTime.now().microsecondsSinceEpoch}_${rand.nextInt(1 << 30)}';
+    await prefs.setString(deviceIdPrefKey, generated);
+    _cachedDeviceId = generated;
+    return generated;
+  }
+
+  /// Returns known device IDs associated with this account.
+  Future<List<String>> getKnownDeviceIds({String? accountKey}) async {
+    final prefs = await SharedPreferences.getInstance();
+    final scope = _deviceAccountScope(accountKey);
+    final stored = prefs.getStringList('$knownDevicesPrefKeyPrefix$scope') ?? const [];
+    return List<String>.from(stored);
+  }
+
+  /// Registers the current device_id into the account's known devices list.
+  Future<void> registerCurrentDevice({String? accountKey}) async {
+    final deviceId = await getOrCreateDeviceId();
+    final prefs = await SharedPreferences.getInstance();
+    final scope = _deviceAccountScope(accountKey);
+    final key = '$knownDevicesPrefKeyPrefix$scope';
+    final known = List<String>.from(prefs.getStringList(key) ?? const []);
+    if (!known.contains(deviceId)) {
+      known.add(deviceId);
+      await prefs.setStringList(key, known);
+    }
+  }
+
+  /// Returns true when this installation is a 3rd+ distinct device on the Free plan.
+  Future<bool> isThirdDeviceBlocked({
+    required bool hasUnlimitedDevices,
+    required bool isPlayStore,
+    String? accountKey,
+  }) async {
+    if (isPlayStore || hasUnlimitedDevices) return false;
+    final thisDeviceId = await getOrCreateDeviceId();
+    final knownDevices = await getKnownDeviceIds(accountKey: accountKey);
+    return knownDevices.length >= 2 && !knownDevices.contains(thisDeviceId);
+  }
+
   // Restore saved zero-knowledge StiQRcloud session on app startup
   Future<void> restoreSession() async {
     final prefs = await SharedPreferences.getInstance();

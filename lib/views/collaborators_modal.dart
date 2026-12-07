@@ -4,10 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_zxing/flutter_zxing.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import '../config/app_config.dart';
 import '../providers/budgets_provider.dart';
+import '../providers/entitlements_provider.dart';
 import '../providers/pb_provider.dart';
 import '../services/pocketbase_service.dart';
 import '../utils/app_theme.dart';
+import '../widgets/paywall_dialogs.dart';
 
 class CollaboratorsModal extends ConsumerStatefulWidget {
   const CollaboratorsModal({super.key});
@@ -35,7 +38,31 @@ class _CollaboratorsModalState extends ConsumerState<CollaboratorsModal> {
     return '${key.substring(0, 10)}...${key.substring(key.length - 8)}';
   }
 
+  Future<bool> _isThirdDeviceOrCollaboratorBlocked() async {
+    if (AppConfig.isPlayStore) return false;
+    final entitlements = ref.read(entitlementsProvider);
+    if (entitlements.hasUnlimitedDevices || entitlements.hasQrSharing) {
+      return false;
+    }
+    final activeBudgetId = ref.read(activeBudgetIdProvider);
+    final pbService = ref.read(pbServiceProvider);
+    final collaborators = pbService.getCollaboratorsForBudget(activeBudgetId);
+    if (collaborators.length >= 2) {
+      return true;
+    }
+    return pbService.isThirdDeviceBlocked(
+      hasUnlimitedDevices: entitlements.hasUnlimitedDevices,
+      isPlayStore: AppConfig.isPlayStore,
+    );
+  }
+
   Future<void> _grantAccess(String rawPayload) async {
+    if (await _isThirdDeviceOrCollaboratorBlocked()) {
+      if (mounted) {
+        await showDeviceLimitPaywallDialog(context);
+      }
+      return;
+    }
     final activeBudgetId = ref.read(activeBudgetIdProvider);
     final pbService = ref.read(pbServiceProvider);
 
@@ -83,6 +110,13 @@ class _CollaboratorsModalState extends ConsumerState<CollaboratorsModal> {
   }
 
   Future<void> _openQrScanner() async {
+    if (await _isThirdDeviceOrCollaboratorBlocked()) {
+      if (mounted) {
+        await showDeviceLimitPaywallDialog(context);
+      }
+      return;
+    }
+    if (!mounted) return;
     final scannedRaw = await Navigator.push<String>(
       context,
       MaterialPageRoute(

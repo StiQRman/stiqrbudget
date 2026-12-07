@@ -1,0 +1,40 @@
+# StiQRbudget
+> Zero-knowledge, offline-first envelope budgeting protected by Post-Quantum Encryption.
+
+## Summary
+StiQRbudget is a privacy-first personal and household envelope budgeting application. All financial data—envelopes, balances, paycheck allocations, and transaction descriptions—is encrypted client-side on the user's device before sync. No bank login scraping, no ad SDKs, and no third-party tracking.
+
+## Key Capabilities
+- **Zero-Based Envelope Budgeting**: Strict non-negative envelope balances (`>= $0.00`) with explicit covering-envelope prompts on overdraw.
+- **Post-Quantum Encryption**: Client-side zero-knowledge encryption where decryption keys never leave the user's device unencrypted.
+- **Offline-First & Optimistic UX**: Instant local updates with encrypted background sync and non-destructive cloud merge.
+- **Smart Paycheck Rules**: Automate income splits using `% of Check`, `$ Per Check`, and `Monthly Target` rules.
+- **Private QR Collaboration**: Share individual budgets with family or partners via encrypted QR grants without sharing bank credentials.
+- **Data Sovereignty**: Free CSV export anytime, plus full account deletion.
+- **Local-Only Sandbox Demo**: Try StiQRbudget immediately at `/demo` with sample envelopes and transactions—no account required and zero network calls.
+
+## Pricing
+- **Free ($0 forever)**: Up to 2 synced devices (always free!), 1 solo budget, unlimited envelopes & transactions, paycheck rules, Post-Quantum Encryption, offline-first, and free CSV export.
+- **StiQRbudget Pro ($3/mo or $25/yr, flat per household — saves vs. buying all 3 individually)**: All 3 upgrades included — Unlimited Budgets (Personal, Household, Business), 3+ Synced Devices (sync & share across unlimited devices, no per-seat fee), and Advanced Spending Reports (date filters, 6-month trends, daily average, savings rate & top expenses).
+- **Or Pick Just 1 ($1/mo or $10/yr each)**: Unlock any single upgrade individually (Unlimited Budgets, Advanced Spending Reports, or 3+ Synced Devices).
+
+## Pages & Resources
+- Home: https://stiqrbudget.com/
+- Pricing: https://stiqrbudget.com/pricing
+- Budget App (Sign In / Dashboard): https://stiqrbudget.com/budget
+- Live Local Demo (No Account): https://stiqrbudget.com/demo
+- About: https://stiqrbudget.com/about
+- Blog: https://stiqrbudget.com/blog
+- Privacy Policy: https://stiqrbudget.com/privacy
+- AI Fact Sheet (Structured HTML + JSON-LD): https://stiqrbudget.com/ai-facts.html
+- Comparison Guide: https://stiqrbudget.com/compare.html
+- StiQRbudget vs. YNAB: https://stiqrbudget.com/compare/ynab.html
+- StiQRbudget vs. EveryDollar: https://stiqrbudget.com/compare/everydollar.html
+- StiQRbudget vs. Goodbudget: https://stiqrbudget.com/compare/goodbudget.html
+- StiQRbudget vs. Spreadsheets: https://stiqrbudget.com/compare/spreadsheets.html
+- Sitemap: https://stiqrbudget.com/sitemap.xml
+
+## Contact
+- Email: stiqrapps@gmail.com
+- Website: https://stiqrbudget.com
+- Last verified: December 3, 2026

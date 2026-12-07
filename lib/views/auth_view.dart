@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../config/app_config.dart';
 import '../providers/auth_provider.dart';
+import '../providers/entitlements_provider.dart';
+import '../providers/pb_provider.dart';
 import '../utils/responsive_layout.dart';
+import '../widgets/paywall_dialogs.dart';
 
 class AuthView extends ConsumerStatefulWidget {
   const AuthView({super.key});
@@ -40,13 +44,34 @@ class _AuthViewState extends ConsumerState<AuthView> {
     }
 
     if (success && mounted) {
+      final pendingPlan = ref.read(pendingCheckoutPlanProvider);
+      final entitlements = ref.read(entitlementsProvider);
+      final pbService = ref.read(pbServiceProvider);
+
+      if (_isLoginMode && (pendingPlan == null || pendingPlan.isEmpty)) {
+        final blocked = await pbService.isThirdDeviceBlocked(
+          hasUnlimitedDevices: entitlements.hasUnlimitedDevices,
+          isPlayStore: AppConfig.isPlayStore,
+        );
+        if (blocked && mounted) {
+          ref.read(authProvider.notifier).logout();
+          await showDeviceLimitPaywallDialog(context);
+          return;
+        }
+      }
+
+      await pbService.registerCurrentDevice();
+      if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(_isLoginMode ? 'Welcome back!' : 'Account created successfully!'),
           backgroundColor: Colors.teal,
         ),
       );
-      if (Navigator.of(context).canPop()) {
+      if (pendingPlan != null && pendingPlan.isNotEmpty) {
+        Navigator.of(context).pushReplacementNamed('/pricing');
+      } else if (Navigator.of(context).canPop()) {
         Navigator.of(context).popUntil((route) => route.isFirst);
       }
     }

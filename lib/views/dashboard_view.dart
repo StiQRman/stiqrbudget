@@ -9,6 +9,7 @@ import '../providers/pb_provider.dart';
 import '../providers/categories_provider.dart';
 import '../providers/transactions_provider.dart';
 import '../providers/budgets_provider.dart';
+import '../providers/demo_mode_provider.dart';
 import '../providers/shared_prefs_provider.dart';
 import '../models/category.dart';
 import '../models/transaction_model.dart';
@@ -29,9 +30,15 @@ class ExpectedIncomeNotifier extends StateNotifier<double> {
   final Ref _ref;
   final String _budgetId;
   final SharedPreferences? _prefs;
+  final bool _isDemoMode;
 
-  ExpectedIncomeNotifier(this._ref, this._budgetId, [this._prefs])
-      : super(_readInitial(_prefs, _budgetId)) {
+  ExpectedIncomeNotifier(
+    this._ref,
+    this._budgetId, [
+    this._prefs,
+    this._isDemoMode = false,
+  ]) : super(_isDemoMode ? 4400.0 : _readInitial(_prefs, _budgetId)) {
+    if (_isDemoMode) return;
     if (_prefs == null) {
       _load();
     }
@@ -46,6 +53,7 @@ class ExpectedIncomeNotifier extends StateNotifier<double> {
   }
 
   Future<void> _load() async {
+    if (_isDemoMode) return;
     final prefs = _prefs ?? await SharedPreferences.getInstance();
     if (!mounted) return;
     state = prefs.getDouble('expected_monthly_income_$_budgetId') ??
@@ -54,6 +62,10 @@ class ExpectedIncomeNotifier extends StateNotifier<double> {
   }
 
   Future<void> updateIncome(double value) async {
+    if (_isDemoMode) {
+      state = value;
+      return;
+    }
     final prefs = _prefs ?? await SharedPreferences.getInstance();
     await prefs.setDouble('expected_monthly_income_$_budgetId', value);
     state = value;
@@ -67,6 +79,10 @@ class ExpectedIncomeNotifier extends StateNotifier<double> {
 
 final expectedIncomeProvider = StateNotifierProvider<ExpectedIncomeNotifier, double>((ref) {
   final budgetId = ref.watch(activeBudgetIdProvider);
+  final isDemo = ref.watch(isDemoModeProvider);
+  if (isDemo) {
+    return ExpectedIncomeNotifier(ref, budgetId, null, true);
+  }
   SharedPreferences? prefs;
   try {
     prefs = ref.watch(sharedPreferencesProvider);
@@ -78,9 +94,15 @@ class PaychecksPerMonthNotifier extends StateNotifier<int> {
   final Ref _ref;
   final String _budgetId;
   final SharedPreferences? _prefs;
+  final bool _isDemoMode;
 
-  PaychecksPerMonthNotifier(this._ref, this._budgetId, [this._prefs])
-      : super(_readInitial(_prefs, _budgetId)) {
+  PaychecksPerMonthNotifier(
+    this._ref,
+    this._budgetId, [
+    this._prefs,
+    this._isDemoMode = false,
+  ]) : super(_isDemoMode ? 2 : _readInitial(_prefs, _budgetId)) {
+    if (_isDemoMode) return;
     if (_prefs == null) {
       _load();
     }
@@ -95,6 +117,7 @@ class PaychecksPerMonthNotifier extends StateNotifier<int> {
   }
 
   Future<void> _load() async {
+    if (_isDemoMode) return;
     final prefs = _prefs ?? await SharedPreferences.getInstance();
     if (!mounted) return;
     state = prefs.getInt('paychecks_per_month_$_budgetId') ??
@@ -103,6 +126,10 @@ class PaychecksPerMonthNotifier extends StateNotifier<int> {
   }
 
   Future<void> updatePaychecks(int value) async {
+    if (_isDemoMode) {
+      state = value;
+      return;
+    }
     final prefs = _prefs ?? await SharedPreferences.getInstance();
     await prefs.setInt('paychecks_per_month_$_budgetId', value);
     state = value;
@@ -116,6 +143,10 @@ class PaychecksPerMonthNotifier extends StateNotifier<int> {
 
 final paychecksPerMonthProvider = StateNotifierProvider<PaychecksPerMonthNotifier, int>((ref) {
   final budgetId = ref.watch(activeBudgetIdProvider);
+  final isDemo = ref.watch(isDemoModeProvider);
+  if (isDemo) {
+    return PaychecksPerMonthNotifier(ref, budgetId, null, true);
+  }
   SharedPreferences? prefs;
   try {
     prefs = ref.watch(sharedPreferencesProvider);
@@ -359,6 +390,10 @@ class DashboardView extends ConsumerWidget {
 
           RefreshIndicator(
             onRefresh: () async {
+              if (ref.read(isDemoModeProvider)) {
+                await showDemoAccountPrompt(context);
+                return;
+              }
               await ref.read(pbServiceProvider).pullFromCloud(notifyChanges: true);
               await ref.read(categoriesProvider.notifier).loadCategories();
               await ref.read(transactionsProvider.notifier).loadTransactions();
@@ -1044,8 +1079,12 @@ class DashboardView extends ConsumerWidget {
   }
 
   void _showEditExpectedIncomeDialog(BuildContext context, WidgetRef ref, double currentIncome, int currentPaychecks) {
-    final incomeController = TextEditingController(text: currentIncome.toStringAsFixed(2));
-    final paychecksController = TextEditingController(text: currentPaychecks.toString());
+    final incomeController = TextEditingController(
+      text: currentIncome > 0 ? currentIncome.toStringAsFixed(2) : '',
+    );
+    final paychecksController = TextEditingController(
+      text: currentPaychecks > 0 ? currentPaychecks.toString() : '',
+    );
     final colors = AppColors.of(context);
     showDialog(
       context: context,
@@ -1093,7 +1132,8 @@ class DashboardView extends ConsumerWidget {
                 backgroundColor: const Color(0xFF6366F1),
               ),
               onPressed: () {
-                final incomeVal = double.tryParse(incomeController.text.trim());
+                final incomeText = incomeController.text.trim();
+                final incomeVal = incomeText.isEmpty ? 0.0 : double.tryParse(incomeText);
                 final paychecksVal = int.tryParse(paychecksController.text.trim());
                 if (incomeVal != null && incomeVal >= 0 && paychecksVal != null && paychecksVal > 0) {
                   ref.read(expectedIncomeProvider.notifier).updateIncome(incomeVal);
@@ -1192,7 +1232,6 @@ class _CategoryFormModal extends ConsumerStatefulWidget {
 class _CategoryFormModalState extends ConsumerState<_CategoryFormModal> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _nameController;
-  late TextEditingController _balanceController;
   late TextEditingController _ruleValueController;
   
   late String _selectedColorHex;
@@ -1219,8 +1258,11 @@ class _CategoryFormModalState extends ConsumerState<_CategoryFormModal> {
     final cat = widget.existingCategory;
     
     _nameController = TextEditingController(text: cat?.name ?? '');
-    _balanceController = TextEditingController(text: cat?.balance.toString() ?? '0.0');
-    _ruleValueController = TextEditingController(text: cat?.allocationValue.toString() ?? '0.0');
+    _ruleValueController = TextEditingController(
+      text: (cat != null && cat.allocationValue > 0)
+          ? cat.allocationValue.toString()
+          : '',
+    );
 
     _selectedColorHex = cat?.colorHex ?? _colors.first;
     _selectedIcon = cat?.iconName ?? _icons.first;
@@ -1230,7 +1272,6 @@ class _CategoryFormModalState extends ConsumerState<_CategoryFormModal> {
   @override
   void dispose() {
     _nameController.dispose();
-    _balanceController.dispose();
     _ruleValueController.dispose();
     super.dispose();
   }
@@ -1240,8 +1281,9 @@ class _CategoryFormModalState extends ConsumerState<_CategoryFormModal> {
     if (!_formKey.currentState!.validate()) return;
 
     final name = _nameController.text.trim();
-    final balance = double.parse(_balanceController.text);
-    final ruleValue = double.parse(_ruleValueController.text);
+    final ruleValue = _selectedRule == AllocationType.manual
+        ? 0.0
+        : (double.tryParse(_ruleValueController.text.trim()) ?? 0.0);
 
     final notifier = ref.read(categoriesProvider.notifier);
     bool success;
@@ -1254,7 +1296,7 @@ class _CategoryFormModalState extends ConsumerState<_CategoryFormModal> {
       if (widget.existingCategory != null) {
         final updated = widget.existingCategory!.copyWith(
           name: name,
-          balance: balance,
+          balance: widget.existingCategory!.balance,
           colorHex: _selectedColorHex,
           iconName: _selectedIcon,
           allocationType: _selectedRule,
@@ -1264,7 +1306,7 @@ class _CategoryFormModalState extends ConsumerState<_CategoryFormModal> {
       } else {
         final created = await notifier.addCategory(
           name: name,
-          balance: balance,
+          balance: 0.0,
           colorHex: _selectedColorHex,
           iconName: _selectedIcon,
           allocationType: _selectedRule,
@@ -1306,6 +1348,7 @@ class _CategoryFormModalState extends ConsumerState<_CategoryFormModal> {
   Widget build(BuildContext context) {
     final bool isEditing = widget.existingCategory != null;
     final colors = AppColors.of(context);
+    final currencyFormat = NumberFormat.simpleCurrency();
 
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.of(context).viewInsets.bottom + 20),
@@ -1396,36 +1439,33 @@ class _CategoryFormModalState extends ConsumerState<_CategoryFormModal> {
                   return null;
                 },
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
 
-              // Balance Field (If editing, let them modify it directly, but note that it keeps total balanced)
-              TextFormField(
-                controller: _balanceController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                style: GoogleFonts.inter(color: colors.textPrimary),
-                decoration: InputDecoration(
-                  labelText: 'Current Cash Balance',
-                  labelStyle: GoogleFonts.inter(color: colors.textSecondary),
-                  prefixText: '\$ ',
-                  prefixStyle: GoogleFonts.inter(color: colors.textSecondary),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: colors.border),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFF6366F1), width: 2),
-                  ),
-                  filled: true,
-                  fillColor: colors.inputFill,
+              // Read-only balance helper note (balances only change via Transfers, Paycheck Split, and Expenses)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: colors.surfaceSecondary,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: colors.border),
                 ),
-                validator: (val) {
-                  if (val == null || val.isEmpty) return 'Balance is required';
-                  final num = double.tryParse(val);
-                  if (num == null) return 'Must be a number';
-                  if (num < 0) return 'Balance cannot be negative!';
-                  return null;
-                },
+                child: Row(
+                  children: [
+                    Icon(Icons.info_outline, size: 16, color: colors.textSecondary),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        isEditing
+                            ? 'Balance (${currencyFormat.format(widget.existingCategory!.balance)}) is managed via Transfers, Paycheck Split, and Expenses.'
+                            : 'Balance is managed via Transfers, Paycheck Split, and Expenses.',
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 20),
 
@@ -1488,6 +1528,8 @@ class _CategoryFormModalState extends ConsumerState<_CategoryFormModal> {
                           ? 'Percentage value (%)'
                           : 'Allocation target value (\$)',
                       labelStyle: GoogleFonts.inter(color: colors.textSecondary),
+                      hintText: '0.00',
+                      hintStyle: GoogleFonts.inter(color: colors.textMuted),
                       prefixText: _selectedRule == AllocationType.percentCheck ? '' : '\$ ',
                       suffixText: _selectedRule == AllocationType.percentCheck ? '%' : '',
                       enabledBorder: OutlineInputBorder(
@@ -1687,7 +1729,7 @@ class _DeleteCategoryDistributionModalState
         .toList();
 
     for (final cat in otherCats) {
-      final controller = TextEditingController(text: '0.00');
+      final controller = TextEditingController();
       _controllers[cat.id] = controller;
       controller.addListener(_updateRemaining);
     }
@@ -1943,6 +1985,8 @@ class _DeleteCategoryDistributionModalState
                           textAlign: TextAlign.end,
                           style: GoogleFonts.inter(color: colors.textPrimary, fontSize: 14),
                           decoration: InputDecoration(
+                            hintText: '0.00',
+                            hintStyle: GoogleFonts.inter(color: colors.textMuted, fontSize: 14),
                             prefixText: '\$',
                             prefixStyle: GoogleFonts.inter(color: colors.textSecondary, fontSize: 13),
                             isDense: true,
@@ -1959,8 +2003,8 @@ class _DeleteCategoryDistributionModalState
                             fillColor: colors.inputFill,
                           ),
                           validator: (val) {
-                            if (val == null || val.isEmpty) return 'Required';
-                            final num = double.tryParse(val);
+                            if (val == null || val.trim().isEmpty) return null;
+                            final num = double.tryParse(val.trim());
                             if (num == null) return 'Invalid';
                             if (num < 0) return 'Must be >= 0';
                             return null;
@@ -2141,7 +2185,7 @@ class _AllocateUnallocatedFundsModalState
     // Initialize/sync controllers for all non-unallocated categories
     for (final cat in otherCats) {
       if (!_controllers.containsKey(cat.id)) {
-        _controllers[cat.id] = TextEditingController(text: '0.00');
+        _controllers[cat.id] = TextEditingController();
         _controllers[cat.id]!.addListener(_updateRemaining);
       }
     }
@@ -2349,6 +2393,11 @@ class _AllocateUnallocatedFundsModalState
                                   color: colors.textPrimary,
                                 ),
                                 decoration: InputDecoration(
+                                  hintText: '0.00',
+                                  hintStyle: GoogleFonts.inter(
+                                    color: colors.textMuted,
+                                    fontSize: 13,
+                                  ),
                                   prefixText: '\$ ',
                                   prefixStyle: GoogleFonts.inter(
                                     color: colors.textSecondary,

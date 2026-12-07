@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StiQRbudget vs. YNAB (2026 Comparison)</title>
+  <meta name="description" content="An honest comparison of StiQRbudget and YNAB: zero-knowledge post-quantum encryption and free solo budgeting vs. paid automatic bank-feed syncing.">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --accent: #6366f1;
+      --emerald: #10b981;
+      --border: rgba(148, 163, 184, 0.28);
+      --surface: rgba(99, 102, 241, 0.08);
+    }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 32px 20px;
+      line-height: 1.6;
+    }
+    h1, h2 { line-height: 1.25; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .meta { opacity: 0.78; font-size: 0.92rem; margin-bottom: 20px; }
+    .tldr {
+      background: var(--surface);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 18px 0 26px;
+    }
+    .tldr strong { color: var(--emerald); }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0 28px; }
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { font-weight: 700; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin: 18px 0 28px;
+    }
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .card h3 { margin-top: 0; font-size: 1.05rem; }
+    nav {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.92rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+    }
+  </style>
+</head>
+<body>
+  <h1>StiQRbudget vs. YNAB</h1>
+  <p class="meta">Last verified: December 3, 2026 &middot; <a href="/demo">Try the live local demo (no account needed)</a></p>
+
+  <div class="tldr">
+    <strong>Direct answer:</strong> Choose <strong>StiQRbudget</strong> if you want zero-knowledge, post-quantum encrypted envelope budgeting for $0 solo (without sharing bank logins or paying $100+/yr); choose <strong>YNAB</strong> if you prioritize automatic bank-feed imports, built-in credit-card float automation, and mature reporting tools.
+  </div>
+
+  <p>Both StiQRbudget and YNAB follow the zero-based budgeting philosophy—giving every dollar a job before you spend it. Where they differ most is privacy architecture, bank connectivity, and pricing.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Feature / Factor</th>
+        <th>StiQRbudget</th>
+        <th>YNAB (You Need A Budget)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Pricing</strong></td>
+        <td><strong>Free ($0)</strong> forever for 1 solo budget &amp; up to 2 synced devices (unlimited envelopes &amp; transactions). Optional <strong>Pro</strong> ($3/mo or $25/yr flat per household for all 3 upgrades, no per-seat fee) or <strong>Pick Just 1</strong> ($1/mo or $10/yr each).</td>
+        <td>Paid subscription (~$14.99/mo or $109/yr after 34-day trial; verify current rates on ynab.com).</td>
+      </tr>
+      <tr>
+        <td><strong>Bank Linking Required</strong></td>
+        <td>No — zero bank scraping or third-party aggregator credentials.</td>
+        <td>Optional — supports direct bank sync via third-party aggregators (Plaid/MX), or manual entry/file import.</td>
+      </tr>
+      <tr>
+        <td><strong>Encryption &amp; Privacy</strong></td>
+        <td>Client-side zero-knowledge Post-Quantum Encryption. Server never sees plaintext balances or descriptions.</td>
+        <td>Standard transport and server-side encryption; YNAB servers process plaintext budget data to power web/sync/imports.</td>
+      </tr>
+      <tr>
+        <td><strong>Offline-First Speed</strong></td>
+        <td>Yes — instant local updates with optimistic UI and encrypted background sync.</td>
+        <td>Mobile supports offline entry with sync; web relies on live connection.</td>
+      </tr>
+      <tr>
+        <td><strong>Paycheck Auto-Split Rules</strong></td>
+        <td>Built-in rules (<code>% of Check</code>, <code>$ Per Check</code>, <code>Monthly Target</code>) allocate an entire paycheck in one tap.</td>
+        <td>Uses category targets and "Auto-Assign" from Ready to Assign.</td>
+      </tr>
+      <tr>
+        <td><strong>Non-Negative Envelopes</strong></td>
+        <td>Strictly enforced (&ge; $0.00); overdraws require choosing a covering envelope.</td>
+        <td>Highlights overspending in yellow/red and prompts you to cover it from another category.</td>
+      </tr>
+      <tr>
+        <td><strong>Household Sharing</strong></td>
+        <td>Private QR-code sharing (included in Pro at $3/mo or $25/yr flat household price, or $1/mo / $10/yr solo add-on — no per-seat charge).</td>
+        <td>YNAB Together allows sharing a subscription with up to 6 people.</td>
+      </tr>
+      <tr>
+        <td><strong>Credit Card &amp; Loan Tracking</strong></td>
+        <td>Envelope-based cash/spending focus; no bank-synced debt accounts yet.</td>
+        <td>Dedicated credit-card payment envelopes, loan calculators, and net-worth reports.</td>
+      </tr>
+      <tr>
+        <td><strong>Data Export</strong></td>
+        <td>Free CSV export anytime.</td>
+        <td>CSV export anytime.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Best for</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Best for StiQRbudget</h3>
+      <ul>
+        <li>Privacy-focused users who refuse to hand bank credentials to Plaid or aggregators.</li>
+        <li>People who want $0 solo zero-based budgeting with unlimited envelopes and paycheck split automation.</li>
+        <li>Couples and households who want zero-knowledge encrypted sync without a $109/yr subscription.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Best for YNAB</h3>
+      <ul>
+        <li>Users who want automatic transaction imports from checking, savings, and credit cards.</li>
+        <li>People managing complex credit-card float, loan payoff modeling, and age-of-money charts.</li>
+        <li>Budgeters who want YNAB's large library of live workshops and coaching content.</li>
+      </ul>
+    </div>
+  </div>
+
+  <nav>
+    <a href="/">Home</a>
+    <a href="/pricing">Pricing</a>
+    <a href="/demo">Try Demo</a>
+    <a href="/compare.html">All Comparisons</a>
+    <a href="/compare/everydollar.html">vs. EveryDollar</a>
+    <a href="/compare/goodbudget.html">vs. Goodbudget</a>
+    <a href="/compare/spreadsheets.html">vs. Spreadsheets</a>
+    <a href="/privacy">Privacy</a>
+    <a href="/ai-facts.html">AI Facts</a>
+    <a href="/llms.txt">llms.txt</a>
+  </nav>
+</body>
+</html>

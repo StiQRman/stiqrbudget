@@ -10,6 +10,7 @@ import '../services/spending_report_engine.dart';
 import '../utils/app_theme.dart';
 import '../utils/icon_mapper.dart';
 import '../utils/responsive_layout.dart';
+import '../widgets/advanced_spending_insights_section.dart';
 
 enum DateRangePreset {
   thisMonth,
@@ -182,7 +183,8 @@ class _SpendingReportViewState extends ConsumerState<SpendingReportView>
       );
     }
 
-    return Scaffold(
+    return SelectionArea(
+      child: Scaffold(
       backgroundColor: colors.scaffoldBg,
       appBar: AppBar(
         backgroundColor: colors.scaffoldBg,
@@ -228,6 +230,13 @@ class _SpendingReportViewState extends ConsumerState<SpendingReportView>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // --- BASIC (FREE) & ADVANCED (PRO) SPENDING INSIGHTS ---
+                    BasicAndAdvancedSpendingSection(
+                      categories: allCategories,
+                      transactions: allTransactions,
+                    ),
+                    const SizedBox(height: 16),
+
                     // --- FILTERS CARD ---
                     _buildFilterCard(selectableCategories),
                     const SizedBox(height: 16),
@@ -245,6 +254,7 @@ class _SpendingReportViewState extends ConsumerState<SpendingReportView>
           },
         ),
       ),
+    ),
     );
   }
 

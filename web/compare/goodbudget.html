@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StiQRbudget vs. Goodbudget (2026 Comparison)</title>
+  <meta name="description" content="An honest comparison of StiQRbudget and Goodbudget: unlimited free envelopes and post-quantum encryption vs. classic envelope sync with QFX/OFX bank file import.">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --accent: #6366f1;
+      --emerald: #10b981;
+      --border: rgba(148, 163, 184, 0.28);
+      --surface: rgba(99, 102, 241, 0.08);
+    }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 32px 20px;
+      line-height: 1.6;
+    }
+    h1, h2 { line-height: 1.25; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .meta { opacity: 0.78; font-size: 0.92rem; margin-bottom: 20px; }
+    .tldr {
+      background: var(--surface);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 18px 0 26px;
+    }
+    .tldr strong { color: var(--emerald); }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0 28px; }
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { font-weight: 700; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin: 18px 0 28px;
+    }
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .card h3 { margin-top: 0; font-size: 1.05rem; }
+    nav {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.92rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+    }
+  </style>
+</head>
+<body>
+  <h1>StiQRbudget vs. Goodbudget</h1>
+  <p class="meta">Last verified: December 3, 2026 &middot; <a href="/demo">Try the live local demo (no account needed)</a></p>
+
+  <div class="tldr">
+    <strong>Direct answer:</strong> Choose <strong>StiQRbudget</strong> if you want unlimited envelopes for $0, paycheck auto-split rules, strict non-negative envelopes, and client-side post-quantum encryption; choose <strong>Goodbudget</strong> if you prefer a long-running envelope app with QFX/OFX bank statement file imports and debt-account tracking.
+  </div>
+
+  <p>Goodbudget popularized digital envelope budgeting without requiring bank logins on its core manual workflow. StiQRbudget builds on that same envelope-first spirit with unlimited free envelopes, automated paycheck split rules, and zero-knowledge cryptography.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Feature / Factor</th>
+        <th>StiQRbudget</th>
+        <th>Goodbudget</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Pricing</strong></td>
+        <td><strong>Free ($0)</strong> forever for 1 solo budget &amp; up to 2 synced devices (unlimited envelopes &amp; transactions). Optional <strong>Pro</strong> ($3/mo or $25/yr flat per household) or <strong>Pick Just 1</strong> ($1/mo or $10/yr each).</td>
+        <td>Free tier (limited envelopes &amp; 2 devices); Goodbudget Plus (~$10/mo or $80/yr for unlimited envelopes &amp; 5 devices; verify current rates on goodbudget.com).</td>
+      </tr>
+      <tr>
+        <td><strong>Envelope Limits (Free Plan)</strong></td>
+        <td>Unlimited envelopes &amp; transactions.</td>
+        <td>10 regular envelopes + 10 annual envelopes on the free plan.</td>
+      </tr>
+      <tr>
+        <td><strong>Encryption &amp; Privacy</strong></td>
+        <td>Client-side zero-knowledge Post-Quantum Encryption.</td>
+        <td>Standard HTTPS/TLS and server-side storage; plaintext processed on servers for web/sync.</td>
+      </tr>
+      <tr>
+        <td><strong>Paycheck Auto-Split Rules</strong></td>
+        <td>Built-in rules (<code>% of Check</code>, <code>$ Per Check</code>, <code>Monthly Target</code>) fill envelopes in one tap.</td>
+        <td>Fill Envelopes templates can repeat a fixed schedule, without percentage-of-check auto-scaling.</td>
+      </tr>
+      <tr>
+        <td><strong>Non-Negative Envelopes</strong></td>
+        <td>Strictly enforced (&ge; $0.00) with explicit covering-envelope selection on overdraw.</td>
+        <td>Envelopes can go negative (shown in red) until manually adjusted.</td>
+      </tr>
+      <tr>
+        <td><strong>Bank File / Auto Sync</strong></td>
+        <td>Manual entry + CSV export (no bank scraping).</td>
+        <td>QFX/OFX/CSV bank file import; optional bank sync on Plus in supported regions.</td>
+      </tr>
+      <tr>
+        <td><strong>Household Sharing</strong></td>
+        <td>Private QR-code sharing (Pro $3/mo or $25/yr flat per household with 3+ unlimited devices, or $1/mo / $10/yr for QR sharing alone; Free includes up to 2 synced devices).</td>
+        <td>Shared household sync across 2 devices (Free) or up to 5 devices (Plus).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Best for</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Best for StiQRbudget</h3>
+      <ul>
+        <li>Users who outgrow Goodbudget's 10-envelope free limit and want unlimited envelopes at $0.</li>
+        <li>People who want percentage-based paycheck auto-splits and strict non-negative envelope rules.</li>
+        <li>Privacy-conscious households seeking client-side zero-knowledge encryption.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Best for Goodbudget</h3>
+      <ul>
+        <li>Long-time Goodbudget users who rely on importing QFX/OFX bank statement files.</li>
+        <li>Households that want simple shared envelope syncing on up to 2 devices right away on a free tier.</li>
+      </ul>
+    </div>
+  </div>
+
+  <nav>
+    <a href="/">Home</a>
+    <a href="/pricing">Pricing</a>
+    <a href="/demo">Try Demo</a>
+    <a href="/compare.html">All Comparisons</a>
+    <a href="/compare/ynab.html">vs. YNAB</a>
+    <a href="/compare/everydollar.html">vs. EveryDollar</a>
+    <a href="/compare/spreadsheets.html">vs. Spreadsheets</a>
+    <a href="/privacy">Privacy</a>
+    <a href="/ai-facts.html">AI Facts</a>
+    <a href="/llms.txt">llms.txt</a>
+  </nav>
+</body>
+</html>

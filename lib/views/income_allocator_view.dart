@@ -22,7 +22,7 @@ class IncomeAllocatorView extends ConsumerStatefulWidget {
 class _IncomeAllocatorViewState extends ConsumerState<IncomeAllocatorView> {
   final _formKey = GlobalKey<FormState>();
   final _amountController = TextEditingController();
-  final _descriptionController = TextEditingController(text: 'Paycheck');
+  final _descriptionController = TextEditingController();
   
   List<AllocationBreakdown> _suggestedAllocations = [];
   Map<String, TextEditingController> _controllers = {};
@@ -148,7 +148,9 @@ class _IncomeAllocatorViewState extends ConsumerState<IncomeAllocatorView> {
     final Map<String, TextEditingController> newControllers = {};
     for (var suggestion in allAllocations) {
       newControllers[suggestion.category.id] = TextEditingController(
-        text: suggestion.amount.toStringAsFixed(2),
+        text: suggestion.amount > 0
+            ? suggestion.amount.toStringAsFixed(2)
+            : '',
       );
       // Listen to text changes to rebuild and update the total balance indicators in real-time
       newControllers[suggestion.category.id]!.addListener(() {
@@ -214,8 +216,9 @@ class _IncomeAllocatorViewState extends ConsumerState<IncomeAllocatorView> {
       }
 
       final notifier = ref.read(transactionsProvider.notifier);
+      final descText = _descriptionController.text.trim();
       final success = await notifier.addIncomeWithDistributions(
-        description: _descriptionController.text.trim(),
+        description: descText.isEmpty ? 'Paycheck' : descText,
         amount: _enteredAmount,
         distributions: distributions,
         date: _selectedDate,
@@ -301,6 +304,8 @@ class _IncomeAllocatorViewState extends ConsumerState<IncomeAllocatorView> {
                     decoration: InputDecoration(
                       labelText: 'Income Amount',
                       labelStyle: GoogleFonts.inter(color: colors.textSecondary, fontSize: 16),
+                      hintText: '0.00',
+                      hintStyle: GoogleFonts.outfit(color: colors.textMuted),
                       prefixText: '\$ ',
                       prefixStyle: GoogleFonts.outfit(fontSize: 32, color: colors.textSecondary),
                       border: InputBorder.none,
@@ -323,13 +328,11 @@ class _IncomeAllocatorViewState extends ConsumerState<IncomeAllocatorView> {
                     decoration: InputDecoration(
                       labelText: 'Description / Source',
                       labelStyle: GoogleFonts.inter(color: colors.textSecondary),
+                      hintText: 'Paycheck',
+                      hintStyle: GoogleFonts.inter(color: colors.textMuted),
                       border: InputBorder.none,
                       contentPadding: EdgeInsets.zero,
                     ),
-                    validator: (val) {
-                      if (val == null || val.trim().isEmpty) return 'Required';
-                      return null;
-                    },
                   ),
                   Divider(color: colors.border, height: 24),
 
@@ -458,6 +461,11 @@ class _IncomeAllocatorViewState extends ConsumerState<IncomeAllocatorView> {
                                   ),
                                   textAlign: TextAlign.end,
                                   decoration: InputDecoration(
+                                    hintText: '0.00',
+                                    hintStyle: GoogleFonts.outfit(
+                                      color: colors.textMuted,
+                                      fontSize: 16,
+                                    ),
                                     prefixText: '\$ ',
                                     prefixStyle: GoogleFonts.inter(color: colors.textSecondary),
                                     contentPadding: const EdgeInsets.symmetric(vertical: 8),
@@ -470,8 +478,8 @@ class _IncomeAllocatorViewState extends ConsumerState<IncomeAllocatorView> {
                                     ),
                                   ),
                                   validator: (val) {
-                                    if (val == null || val.isEmpty) return 'Required';
-                                    final num = double.tryParse(val);
+                                    if (val == null || val.trim().isEmpty) return null;
+                                    final num = double.tryParse(val.trim());
                                     if (num == null) return 'Invalid';
                                     if (num < 0) return 'Cannot be negative';
                                     return null;

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StiQRbudget vs. EveryDollar (2026 Comparison)</title>
+  <meta name="description" content="An honest comparison of StiQRbudget and EveryDollar: free paycheck split automation and zero-knowledge encryption vs. Ramsey+ bank syncing and coaching.">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --accent: #6366f1;
+      --emerald: #10b981;
+      --border: rgba(148, 163, 184, 0.28);
+      --surface: rgba(99, 102, 241, 0.08);
+    }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 32px 20px;
+      line-height: 1.6;
+    }
+    h1, h2 { line-height: 1.25; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .meta { opacity: 0.78; font-size: 0.92rem; margin-bottom: 20px; }
+    .tldr {
+      background: var(--surface);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 18px 0 26px;
+    }
+    .tldr strong { color: var(--emerald); }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0 28px; }
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { font-weight: 700; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin: 18px 0 28px;
+    }
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .card h3 { margin-top: 0; font-size: 1.05rem; }
+    nav {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.92rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+    }
+  </style>
+</head>
+<body>
+  <h1>StiQRbudget vs. EveryDollar</h1>
+  <p class="meta">Last verified: December 3, 2026 &middot; <a href="/demo">Try the live local demo (no account needed)</a></p>
+
+  <div class="tldr">
+    <strong>Direct answer:</strong> Choose <strong>StiQRbudget</strong> if you want client-side zero-knowledge encryption, automatic paycheck split rules on a free plan, and zero bank-login sharing; choose <strong>EveryDollar</strong> if you follow the Ramsey Baby Steps ecosystem and want optional Ramsey+ bank syncing and financial coaching.
+  </div>
+
+  <p>Both StiQRbudget and EveryDollar center on zero-based monthly/paycheck budgeting. StiQRbudget prioritizes cryptographic privacy and paycheck automation without paywalls, while EveryDollar integrates tightly with Ramsey Solutions' debt-free curriculum.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Feature / Factor</th>
+        <th>StiQRbudget</th>
+        <th>EveryDollar</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Pricing</strong></td>
+        <td><strong>Free ($0)</strong> forever for 1 solo budget &amp; up to 2 synced devices (unlimited envelopes &amp; transactions). Optional <strong>Pro</strong> ($3/mo or $25/yr flat per household) or <strong>Pick Just 1</strong> ($1/mo or $10/yr each).</td>
+        <td>Free manual tier; Premium tier (~$17.99/mo or $79.99/yr; verify current rates on ramseysolutions.com).</td>
+      </tr>
+      <tr>
+        <td><strong>Paycheck Planning &amp; Rules</strong></td>
+        <td>Free automatic paycheck split rules (<code>% of Check</code>, <code>$ Per Check</code>, <code>Monthly Target</code>).</td>
+        <td>Paycheck planning &amp; custom reports are gated behind the paid Premium plan.</td>
+      </tr>
+      <tr>
+        <td><strong>Bank Linking</strong></td>
+        <td>No — manual entry and CSV export by design for zero-knowledge privacy.</td>
+        <td>Manual on Free tier; automatic bank transaction streaming on Premium.</td>
+      </tr>
+      <tr>
+        <td><strong>Encryption &amp; Privacy</strong></td>
+        <td>Client-side zero-knowledge Post-Quantum Encryption; no ad SDKs or trackers.</td>
+        <td>Standard server-side account model; includes Ramsey ecosystem promotions/upsells.</td>
+      </tr>
+      <tr>
+        <td><strong>Offline-First</strong></td>
+        <td>Yes — works offline with instant local state and encrypted background sync.</td>
+        <td>Requires internet connection to sync budgets and bank feeds.</td>
+      </tr>
+      <tr>
+        <td><strong>Non-Negative Envelopes</strong></td>
+        <td>Enforced (&ge; $0.00) with explicit covering-envelope prompts on overdraw.</td>
+        <td>Tracks category remaining balances without strict non-negative blocking.</td>
+      </tr>
+      <tr>
+        <td><strong>Data Export</strong></td>
+        <td>Free CSV export anytime.</td>
+        <td>CSV export available on Premium.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Best for</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Best for StiQRbudget</h3>
+      <ul>
+        <li>Budgeters who want paycheck split automation and CSV export included on the free tier.</li>
+        <li>Anyone who wants strict zero-knowledge privacy with zero marketing upsells or bank scraping.</li>
+        <li>Users who want offline-first speed on mobile and web.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Best for EveryDollar</h3>
+      <ul>
+        <li>Followers of Dave Ramsey's Baby Steps who want Financial Peace University bundled in.</li>
+        <li>Users who prefer paying for automatic bank transaction feeds and paycheck-date calendars inside Ramsey+.</li>
+      </ul>
+    </div>
+  </div>
+
+  <nav>
+    <a href="/">Home</a>
+    <a href="/pricing">Pricing</a>
+    <a href="/demo">Try Demo</a>
+    <a href="/compare.html">All Comparisons</a>
+    <a href="/compare/ynab.html">vs. YNAB</a>
+    <a href="/compare/goodbudget.html">vs. Goodbudget</a>
+    <a href="/compare/spreadsheets.html">vs. Spreadsheets</a>
+    <a href="/privacy">Privacy</a>
+    <a href="/ai-facts.html">AI Facts</a>
+    <a href="/llms.txt">llms.txt</a>
+  </nav>
+</body>
+</html>

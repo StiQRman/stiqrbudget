@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'pb_provider.dart';
 import 'auth_provider.dart';
+import 'demo_mode_provider.dart';
 import 'shared_prefs_provider.dart';
+import '../services/demo_pocketbase_service.dart';
 
 class Budget {
   final String id;
@@ -27,9 +29,11 @@ class Budget {
 class ActiveBudgetIdNotifier extends StateNotifier<String> {
   final Ref? _ref;
   final SharedPreferences? _prefs;
+  final bool _isDemoMode;
 
-  ActiveBudgetIdNotifier([this._ref, this._prefs])
-      : super('budget_1') {
+  ActiveBudgetIdNotifier([this._ref, this._prefs, this._isDemoMode = false])
+      : super(_isDemoMode ? DemoPocketBaseService.demoBudgetId : 'budget_1') {
+    if (_isDemoMode) return;
     if (_ref != null) {
       _ref.listen(authProvider, (previous, next) {
         if (next.isAuthenticated) {
@@ -70,6 +74,10 @@ class ActiveBudgetIdNotifier extends StateNotifier<String> {
   }
 
   Future<void> setActiveBudget(String budgetId) async {
+    if (_isDemoMode) {
+      state = budgetId;
+      return;
+    }
     final prefs = _prefs ?? await SharedPreferences.getInstance();
     final key = _getPrefKey();
     await prefs.setString(key, budgetId);
@@ -78,6 +86,10 @@ class ActiveBudgetIdNotifier extends StateNotifier<String> {
 }
 
 final activeBudgetIdProvider = StateNotifierProvider<ActiveBudgetIdNotifier, String>((ref) {
+  final isDemo = ref.watch(isDemoModeProvider);
+  if (isDemo) {
+    return ActiveBudgetIdNotifier(ref, null, true);
+  }
   SharedPreferences? prefs;
   try {
     prefs = ref.watch(sharedPreferencesProvider);
@@ -88,8 +100,16 @@ final activeBudgetIdProvider = StateNotifierProvider<ActiveBudgetIdNotifier, Str
 class BudgetsListNotifier extends StateNotifier<List<Budget>> {
   final Ref _ref;
   final SharedPreferences? _prefs;
+  final bool _isDemoMode;
 
-  BudgetsListNotifier(this._ref, [this._prefs]) : super([Budget(id: 'budget_1', name: 'My Budget')]) {
+  BudgetsListNotifier(this._ref, [this._prefs, this._isDemoMode = false])
+      : super([
+          Budget(
+            id: _isDemoMode ? DemoPocketBaseService.demoBudgetId : 'budget_1',
+            name: _isDemoMode ? DemoPocketBaseService.demoBudgetName : 'My Budget',
+          ),
+        ]) {
+    if (_isDemoMode) return;
     final pbService = _ref.read(pbServiceProvider);
     pbService.addMetadataListener(_load);
     _ref.listen(authProvider, (previous, next) {
@@ -150,6 +170,7 @@ class BudgetsListNotifier extends StateNotifier<List<Budget>> {
   }
 
   Future<void> _save({bool syncCloud = true}) async {
+    if (_isDemoMode) return;
     final prefs = _prefs ?? await SharedPreferences.getInstance();
     final key = _getPrefKey();
     final jsonStr = jsonEncode(state.map((b) => b.toJson()).toList());
@@ -227,6 +248,10 @@ class BudgetsListNotifier extends StateNotifier<List<Budget>> {
 }
 
 final budgetsListProvider = StateNotifierProvider<BudgetsListNotifier, List<Budget>>((ref) {
+  final isDemo = ref.watch(isDemoModeProvider);
+  if (isDemo) {
+    return BudgetsListNotifier(ref, null, true);
+  }
   SharedPreferences? prefs;
   try {
     prefs = ref.watch(sharedPreferencesProvider);

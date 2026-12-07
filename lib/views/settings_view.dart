@@ -11,6 +11,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../config/app_config.dart';
 import '../providers/auth_provider.dart';
 import '../providers/budgets_provider.dart';
+import '../providers/demo_mode_provider.dart';
+import '../providers/entitlements_provider.dart';
 import '../providers/categories_provider.dart';
 import '../providers/releases_provider.dart';
 import '../providers/settings_provider.dart';
@@ -31,6 +33,10 @@ class SettingsView extends ConsumerWidget {
   const SettingsView({super.key});
 
   Future<void> _exportCsvData(BuildContext context, WidgetRef ref) async {
+    if (ref.read(isDemoModeProvider)) {
+      await showDemoAccountPrompt(context);
+      return;
+    }
     final categories = ref.read(categoriesProvider);
     final transactions = ref.read(transactionsProvider);
     final budgets = ref.read(budgetsListProvider);
@@ -257,7 +263,8 @@ class SettingsView extends ConsumerWidget {
           ref.watch(transactionsProvider);
           final lastAction = ref.read(transactionsProvider.notifier).lastUndoAction;
 
-          return Scaffold(
+          return SelectionArea(
+            child: Scaffold(
             backgroundColor: colors.scaffoldBg,
             appBar: AppBar(
               backgroundColor: colors.scaffoldBg,
@@ -627,6 +634,10 @@ class SettingsView extends ConsumerWidget {
                           ),
                           trailing: Icon(Icons.chevron_right, color: colors.iconMuted),
                           onTap: () {
+                            if (ref.read(isDemoModeProvider)) {
+                              showDemoAccountPrompt(pageContext);
+                              return;
+                            }
                             showModalBottomSheet(
                               context: pageContext,
                               isScrollControlled: true,
@@ -661,13 +672,38 @@ class SettingsView extends ConsumerWidget {
                             ),
                             child: const Icon(Icons.account_balance_wallet_outlined, color: Color(0xFF8B5CF6), size: 20),
                           ),
-                          title: Text(
-                            'Manage Budgets',
-                            style: GoogleFonts.outfit(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: colors.textPrimary,
-                            ),
+                          title: Row(
+                            children: [
+                              Text(
+                                'Manage Budgets',
+                                style: GoogleFonts.outfit(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                  color: colors.textPrimary,
+                                ),
+                              ),
+                              if (ref.watch(isDemoModeProvider)) ...[
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF6366F1).withValues(alpha: 0.15),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Text(
+                                    'PRO',
+                                    style: GoogleFonts.inter(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                      color: const Color(0xFF6366F1),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
                           subtitle: Text(
                             'Switch, rename, or delete budgets on this account.',
@@ -677,7 +713,26 @@ class SettingsView extends ConsumerWidget {
                             ),
                           ),
                           trailing: Icon(Icons.chevron_right, color: colors.iconMuted),
-                          onTap: () => _showManageBudgetsModal(pageContext, ref),
+                          onTap: () {
+                            final isDemoMode = ref.read(isDemoModeProvider);
+                            final entitlements = ref.read(entitlementsProvider);
+                            final subState = ref.read(subscriptionProvider);
+                            final hasUnlimited =
+                                entitlements.hasUnlimitedBudgets ||
+                                subState.isMultiBudgetUnlocked;
+                            if (!hasUnlimited &&
+                                !AppConfig.isPlayStore &&
+                                !isDemoMode) {
+                              _showUpgradeRequiredDialog(
+                                pageContext,
+                                title: 'Unlimited Budgets',
+                                message:
+                                    'Unlimited Budgets is a Pro / \$1 Add-On feature. Upgrade to create Personal, Household, or Business budgets.',
+                              );
+                              return;
+                            }
+                            _showManageBudgetsModal(pageContext, ref);
+                          },
                         ),
                       ),
                     ),
@@ -847,6 +902,106 @@ class SettingsView extends ConsumerWidget {
                       const SizedBox(height: 24),
                     ],
 
+                    // Plan & Devices Status Tile (hidden on Play Store Phase 1)
+                    if (!AppConfig.isPlayStore)
+                      Consumer(
+                        builder: (ctx, tileRef, _) {
+                          final entitlements = tileRef.watch(entitlementsProvider);
+                          final hasUnlimitedDevices =
+                              entitlements.isPro || entitlements.hasUnlimitedDevices;
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 12),
+                            decoration: BoxDecoration(
+                              color: colors.surfaceSecondary,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: hasUnlimitedDevices
+                                    ? const Color(0xFF10B981).withValues(alpha: 0.45)
+                                    : colors.border,
+                              ),
+                            ),
+                            child: ListTile(
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 4,
+                              ),
+                              leading: Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: (hasUnlimitedDevices
+                                          ? const Color(0xFF10B981)
+                                          : const Color(0xFF6366F1))
+                                      .withValues(alpha: 0.15),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  hasUnlimitedDevices
+                                      ? Icons.workspace_premium_outlined
+                                      : Icons.devices_rounded,
+                                  color: hasUnlimitedDevices
+                                      ? const Color(0xFF10B981)
+                                      : const Color(0xFF6366F1),
+                                  size: 20,
+                                ),
+                              ),
+                              title: Text(
+                                'Plan & Devices',
+                                style: GoogleFonts.outfit(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                  color: colors.textPrimary,
+                                ),
+                              ),
+                              subtitle: Text(
+                                tileRef.watch(isDemoModeProvider)
+                                    ? 'PRO · Demo Preview'
+                                    : (hasUnlimitedDevices
+                                        ? 'Pro Active · Unlimited devices'
+                                        : 'Free Plan · Up to 2 synced devices'),
+                                style: GoogleFonts.inter(
+                                  fontSize: 11,
+                                  color: colors.textSecondary,
+                                ),
+                              ),
+                              trailing: hasUnlimitedDevices
+                                  ? Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 4,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFF10B981)
+                                            .withValues(alpha: 0.15),
+                                        borderRadius: BorderRadius.circular(999),
+                                      ),
+                                      child: Text(
+                                        'Pro',
+                                        style: GoogleFonts.inter(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: const Color(0xFF10B981),
+                                        ),
+                                      ),
+                                    )
+                                  : OutlinedButton(
+                                      onPressed: () =>
+                                          Navigator.of(pageContext).pushNamed('/pricing'),
+                                      style: OutlinedButton.styleFrom(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 6,
+                                        ),
+                                        minimumSize: Size.zero,
+                                        tapTargetSize:
+                                            MaterialTapTargetSize.shrinkWrap,
+                                      ),
+                                      child: const Text('Upgrade'),
+                                    ),
+                            ),
+                          );
+                        },
+                      ),
+
                     // Privacy Policy Tile
                     Container(
                       margin: const EdgeInsets.only(bottom: 12),
@@ -961,6 +1116,8 @@ class SettingsView extends ConsumerWidget {
                           trailing: const Icon(Icons.chevron_right, color: Colors.redAccent, size: 20),
                           onTap: () {
                             ref.read(authProvider.notifier).logout();
+                            Navigator.of(pageContext, rootNavigator: true)
+                                .pushNamedAndRemoveUntil('/', (route) => false);
                           },
                         ),
                       ),
@@ -1036,8 +1193,57 @@ class SettingsView extends ConsumerWidget {
                 },
               ),
             ),
+          ),
           );
         },
+      ),
+    );
+  }
+
+  void _showUpgradeRequiredDialog(
+    BuildContext context, {
+    required String title,
+    required String message,
+  }) {
+    final colors = AppColors.of(context);
+    showDialog<void>(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        backgroundColor: colors.cardBg,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(color: colors.border),
+        ),
+        title: Text(
+          title,
+          style: GoogleFonts.outfit(
+            fontWeight: FontWeight.bold,
+            fontSize: 19,
+            color: colors.textPrimary,
+          ),
+        ),
+        content: Text(
+          message,
+          style: GoogleFonts.inter(
+            fontSize: 14,
+            height: 1.5,
+            color: colors.textSecondary,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(),
+            child: const Text('Not Now'),
+          ),
+          FilledButton.icon(
+            onPressed: () {
+              Navigator.of(dialogCtx).pop();
+              Navigator.of(context).pushNamed('/pricing');
+            },
+            icon: const Icon(Icons.workspace_premium_outlined, size: 18),
+            label: const Text('View Plans'),
+          ),
+        ],
       ),
     );
   }
@@ -1048,22 +1254,17 @@ class SettingsView extends ConsumerWidget {
       _showAddBudgetDialog(context, ref);
       return;
     }
+    final entitlements = ref.read(entitlementsProvider);
     final subState = ref.read(subscriptionProvider);
-    final canAdd = ref.read(budgetsListProvider.notifier).canAddBudget(subState.isMultiBudgetUnlocked);
-    if (!canAdd) {
-      showModalBottomSheet(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: AppColors.of(context).modalBg,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        builder: (sheetCtx) => MultiBudgetPaywallModal(
-          onUnlocked: () {
-            Navigator.pop(sheetCtx);
-            _showAddBudgetDialog(context, ref);
-          },
-        ),
+    final hasUnlimited =
+        entitlements.hasUnlimitedBudgets || subState.isMultiBudgetUnlocked;
+    final budgets = ref.read(budgetsListProvider);
+    if (budgets.isNotEmpty && !hasUnlimited) {
+      _showUpgradeRequiredDialog(
+        context,
+        title: 'Unlimited Budgets',
+        message:
+            'Unlimited Budgets is a Pro / \$1 Add-On feature. Upgrade to create Personal, Household, or Business budgets.',
       );
       return;
     }
@@ -1130,32 +1331,35 @@ class SettingsView extends ConsumerWidget {
                               width: isActive ? 1.5 : 1,
                             ),
                           ),
-                          child: ListTile(
-                            onTap: () async {
-                              await modalRef.read(activeBudgetIdProvider.notifier).setActiveBudget(b.id);
-                              if (sheetCtx.mounted) Navigator.pop(sheetCtx);
-                            },
-                            leading: Icon(
-                              isActive ? Icons.check_circle_rounded : Icons.account_balance_wallet_outlined,
-                              color: isActive ? const Color(0xFF10B981) : colors.iconMuted,
-                            ),
-                            title: Text(
-                              b.name,
-                              style: GoogleFonts.outfit(
-                                fontWeight: FontWeight.w600,
-                                color: colors.textPrimary,
+                          child: Material(
+                            color: Colors.transparent,
+                            borderRadius: BorderRadius.circular(14),
+                            child: ListTile(
+                              onTap: () async {
+                                await modalRef.read(activeBudgetIdProvider.notifier).setActiveBudget(b.id);
+                                if (sheetCtx.mounted) Navigator.pop(sheetCtx);
+                              },
+                              leading: Icon(
+                                isActive ? Icons.check_circle_rounded : Icons.account_balance_wallet_outlined,
+                                color: isActive ? const Color(0xFF10B981) : colors.iconMuted,
                               ),
-                            ),
-                            subtitle: isActive
-                                ? Text(
-                                    'Active Budget',
-                                    style: GoogleFonts.inter(
-                                      fontSize: 11,
-                                      color: const Color(0xFF10B981),
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  )
-                                : null,
+                              title: Text(
+                                b.name,
+                                style: GoogleFonts.outfit(
+                                  fontWeight: FontWeight.w600,
+                                  color: colors.textPrimary,
+                                ),
+                              ),
+                              subtitle: isActive
+                                  ? Text(
+                                      'Active Budget',
+                                      style: GoogleFonts.inter(
+                                        fontSize: 11,
+                                        color: const Color(0xFF10B981),
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    )
+                                  : null,
                             trailing: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
@@ -1175,7 +1379,8 @@ class SettingsView extends ConsumerWidget {
                                       ? () => _confirmDeleteBudgetDialog(ctx, modalRef, b.id, b.name)
                                       : null,
                                 ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         );

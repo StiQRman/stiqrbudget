@@ -206,7 +206,7 @@ class _TransactionCreatorViewState extends ConsumerState<TransactionCreatorView>
           _splits.add({
             'category': selected,
             'controller': TextEditingController(
-              text: initialPortion.toStringAsFixed(2),
+              text: initialPortion > 0 ? initialPortion.toStringAsFixed(2) : '',
             ),
           });
           remainder = (((total - initialPortion) * 100).round()) / 100.0;
@@ -916,6 +916,12 @@ class _TransactionCreatorViewState extends ConsumerState<TransactionCreatorView>
                                       textAlign: TextAlign.end,
                                       style: GoogleFonts.outfit(color: colors.textPrimary, fontSize: 14, fontWeight: FontWeight.bold),
                                       decoration: InputDecoration(
+                                        hintText: '0.00',
+                                        hintStyle: GoogleFonts.outfit(
+                                          color: colors.textMuted,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                         prefixText: '\$ ',
                                         prefixStyle: GoogleFonts.inter(color: colors.textSecondary, fontSize: 12),
                                         isDense: true,

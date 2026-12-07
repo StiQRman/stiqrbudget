@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../utils/app_theme.dart';
 import '../utils/responsive_layout.dart';
+import '../widgets/site_nav_links.dart';
 import 'auth_view.dart';
+import 'demo_budget_view.dart';
 
 class LandingView extends StatelessWidget {
   const LandingView({super.key});
@@ -14,7 +16,19 @@ class LandingView extends StatelessWidget {
 
   void _openAuth(BuildContext context) {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const AuthView()),
+      MaterialPageRoute(
+        settings: const RouteSettings(name: '/budget'),
+        builder: (_) => const AuthView(),
+      ),
+    );
+  }
+
+  void _openDemo(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        settings: const RouteSettings(name: '/demo'),
+        builder: (_) => const DemoBudgetView(),
+      ),
     );
   }
 
@@ -54,7 +68,7 @@ class LandingView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'StiQRbudget is 100% free, zero-knowledge, and ad-free. We never sell your data, run ads, or lock basic features behind paywalls.',
+                  'StiQRbudget is zero-knowledge, privacy-first, and ad-free. We never sell your data, run ads, or track your spending. Voluntary support helps keep development independent and sustainable.',
                   style: TextStyle(
                     fontSize: 14,
                     height: 1.5,
@@ -204,8 +218,8 @@ class LandingView extends StatelessWidget {
                       ),
                       _policySection(
                         colors,
-                        'Post-Quantum Hybrid Cryptography',
-                        'Protected by Post-Quantum Hybrid Encryption (ML-KEM-768 + X25519 + AES-256-GCM), PBKDF2-SHA256 local key derivation, and Ed25519 digital signatures for private collaboration. Your decryption keys never leave your device unencrypted.',
+                        'Post-Quantum Encryption',
+                        'Protected by client-side Post-Quantum Encryption and digital signatures for private collaboration. Your decryption keys never leave your device unencrypted.',
                       ),
                       _policySection(
                         colors,
@@ -278,8 +292,8 @@ class LandingView extends StatelessWidget {
     final features = [
       (
         Icons.lock_outline_rounded,
-        'Post-Quantum Hybrid Encrypted',
-        'Zero-Knowledge ML-KEM-768 + X25519 + AES-256-GCM: nobody—not Google, your bank, or us—can see your spending.',
+        'Post-Quantum Encrypted',
+        'Zero-Knowledge Post-Quantum Encryption: nobody—not Google, your bank, or us—can see your spending.',
       ),
       (
         Icons.tune_rounded,
@@ -354,29 +368,63 @@ class LandingView extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 28),
-                      SizedBox(
-                        width: isWide ? 280 : double.infinity,
-                        height: 52,
-                        child: FilledButton.icon(
-                          onPressed: () => _openAuth(context),
-                          icon: const Icon(Icons.login_rounded),
-                          label: const Text(
-                            'Sign In / Get Started',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: [
+                          SizedBox(
+                            width: isWide ? 260 : double.infinity,
+                            height: 52,
+                            child: FilledButton.icon(
+                              onPressed: () => _openAuth(context),
+                              icon: const Icon(Icons.login_rounded),
+                              label: const Text(
+                                'Sign In / Get Started',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: accent,
+                                foregroundColor: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                              ),
                             ),
                           ),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: accent,
-                            foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
+                          SizedBox(
+                            width: isWide ? 280 : double.infinity,
+                            height: 52,
+                            child: OutlinedButton.icon(
+                              onPressed: () => _openDemo(context),
+                              icon: Icon(Icons.play_arrow_rounded, color: accent),
+                              label: Text(
+                                'Try Live Demo (No Account)',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 15.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: colors.textPrimary,
+                                ),
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                side: BorderSide(
+                                  color: accent.withValues(alpha: 0.6),
+                                  width: 1.5,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                              ),
                             ),
                           ),
-                        ),
+                        ],
                       ),
                       const SizedBox(height: 36),
                       GridView.builder(
@@ -445,6 +493,8 @@ class LandingView extends StatelessWidget {
                         },
                       ),
                       const SizedBox(height: 32),
+                      const SiteNavLinks(activeRoute: '/'),
+                      const SizedBox(height: 8),
                       Wrap(
                         alignment: WrapAlignment.center,
                         spacing: 8,

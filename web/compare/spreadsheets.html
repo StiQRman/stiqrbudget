@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StiQRbudget vs. Spreadsheets (2026 Comparison)</title>
+  <meta name="description" content="An honest comparison of StiQRbudget vs. Excel and Google Sheets: mobile-ready envelope cards and encrypted sync vs. unlimited custom spreadsheet formulas.">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --accent: #6366f1;
+      --emerald: #10b981;
+      --border: rgba(148, 163, 184, 0.28);
+      --surface: rgba(99, 102, 241, 0.08);
+    }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 32px 20px;
+      line-height: 1.6;
+    }
+    h1, h2 { line-height: 1.25; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .meta { opacity: 0.78; font-size: 0.92rem; margin-bottom: 20px; }
+    .tldr {
+      background: var(--surface);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 18px 0 26px;
+    }
+    .tldr strong { color: var(--emerald); }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0 28px; }
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { font-weight: 700; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin: 18px 0 28px;
+    }
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .card h3 { margin-top: 0; font-size: 1.05rem; }
+    nav {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.92rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+    }
+  </style>
+</head>
+<body>
+  <h1>StiQRbudget vs. Spreadsheets (Excel / Google Sheets)</h1>
+  <p class="meta">Last verified: December 3, 2026 &middot; <a href="/demo">Try the live local demo (no account needed)</a></p>
+
+  <div class="tldr">
+    <strong>Direct answer:</strong> Choose <strong>StiQRbudget</strong> if you want fast mobile envelope cards, one-tap paycheck split rules, automatic overdraw protection, and zero-knowledge encrypted sync without maintaining formulas; choose <strong>Spreadsheets</strong> if you want unlimited custom formulas, pivot tables, and total layout freedom.
+  </div>
+
+  <p>Spreadsheets are the classic zero-bank-scraping tool—and many StiQRbudget users switch from Google Sheets or Excel because logging groceries on a tiny spreadsheet grid in a store parking lot gets tedious. Here is an honest look at both.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Feature / Factor</th>
+        <th>StiQRbudget</th>
+        <th>Spreadsheets (Google Sheets / Excel / LibreOffice)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Pricing</strong></td>
+        <td><strong>Free ($0)</strong> forever for 1 solo budget &amp; up to 2 synced devices. Optional <strong>Pro</strong> ($3/mo or $25/yr flat per household) or <strong>Pick Just 1</strong> ($1/mo or $10/yr each).</td>
+        <td>Free (Google Sheets / LibreOffice Calc) or included with Microsoft 365.</td>
+      </tr>
+      <tr>
+        <td><strong>Mobile Experience</strong></td>
+        <td>Purpose-built envelope cards, quick expense entry, and instant ledger undo.</td>
+        <td>Pinch-zooming cells on a phone screen is slow and error-prone.</td>
+      </tr>
+      <tr>
+        <td><strong>Setup &amp; Maintenance</strong></td>
+        <td>Ready out of the box with paycheck rules (<code>% of Check</code>, <code>$ Per Check</code>, <code>Monthly Target</code>).</td>
+        <td>Requires building and debugging formulas, rollovers, and monthly tabs yourself.</td>
+      </tr>
+      <tr>
+        <td><strong>Overdraw Protection</strong></td>
+        <td>Enforces non-negative envelopes (&ge; $0.00) and prompts you to cover overages from another envelope.</td>
+        <td>Requires custom conditional formatting or manual checks; broken formulas fail silently.</td>
+      </tr>
+      <tr>
+        <td><strong>Encryption &amp; Cloud Privacy</strong></td>
+        <td>Client-side zero-knowledge Post-Quantum Encryption.</td>
+        <td>Google Sheets is readable by Google; local Excel/Calc files can be password-protected but don't sync seamlessly across phones without cloud drives.</td>
+      </tr>
+      <tr>
+        <td><strong>Custom Modeling &amp; Charts</strong></td>
+        <td>Focused on envelope budgeting, ledger history, and CSV export.</td>
+        <td>Unmatched flexibility for pivot tables, net-worth forecasts, tax prep, and investment modeling.</td>
+      </tr>
+      <tr>
+        <td><strong>Data Portability</strong></td>
+        <td>Free CSV export anytime (pairs cleanly with spreadsheets for annual analysis).</td>
+        <td>Native XLSX / ODS / CSV files.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Best for</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Best for StiQRbudget</h3>
+      <ul>
+        <li>People tired of breaking spreadsheet formulas or scrolling wide sheets on their phone.</li>
+        <li>Budgeters who want automatic paycheck splits and strict envelope balances without DIY scripting.</li>
+        <li>Users who want zero-knowledge multi-device sync while still keeping CSV export into Excel/Calc anytime.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Best for Spreadsheets</h3>
+      <ul>
+        <li>Power users who love building custom investment projections, multi-currency trackers, or tax worksheets.</li>
+        <li>Desktop-first users who prefer total control over every cell, formula, and chart.</li>
+      </ul>
+    </div>
+  </div>
+
+  <nav>
+    <a href="/">Home</a>
+    <a href="/pricing">Pricing</a>
+    <a href="/demo">Try Demo</a>
+    <a href="/compare.html">All Comparisons</a>
+    <a href="/compare/ynab.html">vs. YNAB</a>
+    <a href="/compare/everydollar.html">vs. EveryDollar</a>
+    <a href="/compare/goodbudget.html">vs. Goodbudget</a>
+    <a href="/privacy">Privacy</a>
+    <a href="/ai-facts.html">AI Facts</a>
+    <a href="/llms.txt">llms.txt</a>
+  </nav>
+</body>
+</html>

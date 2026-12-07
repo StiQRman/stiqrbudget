@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'pb_provider.dart';
 import 'auth_provider.dart';
 import 'budgets_provider.dart';
+import 'demo_mode_provider.dart';
 import 'shared_prefs_provider.dart';
 import '../models/category.dart';
 import '../services/pocketbase_service.dart';
@@ -56,6 +57,7 @@ class CategoriesNotifier extends StateNotifier<List<Category>> {
   }
 
   void _initOrder() {
+    if (_ref.read(isDemoModeProvider)) return;
     try {
       final activeBudgetId = _ref.read(activeBudgetIdProvider);
       final prefs = _ref.read(sharedPreferencesProvider);
@@ -144,14 +146,16 @@ class CategoriesNotifier extends StateNotifier<List<Category>> {
       }
       
       final activeBudgetId = _ref.read(activeBudgetIdProvider);
-      SharedPreferences prefs;
-      try {
-        prefs = _ref.read(sharedPreferencesProvider);
-      } catch (_) {
-        prefs = await SharedPreferences.getInstance();
+      if (!_ref.read(isDemoModeProvider)) {
+        SharedPreferences prefs;
+        try {
+          prefs = _ref.read(sharedPreferencesProvider);
+        } catch (_) {
+          prefs = await SharedPreferences.getInstance();
+        }
+        final orderKey = 'category_order_$activeBudgetId';
+        _customOrder = prefs.getStringList(orderKey) ?? [];
       }
-      final orderKey = 'category_order_$activeBudgetId';
-      _customOrder = prefs.getStringList(orderKey) ?? [];
 
       final filteredList = list.where((cat) => cat.budgetId == activeBudgetId).toList();
       _applyOrderAndSetState(filteredList);
@@ -241,14 +245,32 @@ class CategoriesNotifier extends StateNotifier<List<Category>> {
     required String iconName,
     required AllocationType allocationType,
     required double allocationValue,
+    bool deductFromUnallocated = true,
   }) async {
     try {
+      if (balance < 0) return null;
+      final balanceCents = (balance * 100).round();
+      Category? updatedUnallocated;
+
+      if (deductFromUnallocated && balanceCents > 0) {
+        final unallocated = state.where((cat) => cat.isUnallocated).firstOrNull;
+        if (unallocated != null) {
+          final unallocCents = (unallocated.balance * 100).round();
+          if (balanceCents > unallocCents) {
+            return null;
+          }
+          updatedUnallocated = unallocated.copyWith(
+            balance: (unallocCents - balanceCents) / 100.0,
+          );
+        }
+      }
+
       final pbService = _ref.read(pbServiceProvider);
       final activeBudgetId = _ref.read(activeBudgetIdProvider);
       final newCat = Category(
         id: '',
         name: name,
-        balance: balance,
+        balance: balanceCents / 100.0,
         colorHex: colorHex,
         iconName: iconName,
         allocationType: allocationType,
@@ -261,20 +283,31 @@ class CategoriesNotifier extends StateNotifier<List<Category>> {
         newCat,
         syncImmediately: false,
       );
-      if (!_customOrder.contains(created.id)) {
-        _customOrder.add(created.id);
-        final orderKey = 'category_order_$activeBudgetId';
-        unawaited(
-          SharedPreferences.getInstance()
-              .then((prefs) => prefs.setStringList(orderKey, _customOrder))
-              .catchError((_) => false),
+      if (updatedUnallocated != null) {
+        await pbService.updateCategory(
+          updatedUnallocated,
+          syncImmediately: false,
         );
       }
-      if (!state.any((cat) => cat.id == created.id)) {
-        final newList = [...state, created];
+      if (!_customOrder.contains(created.id)) {
+        _customOrder.add(created.id);
+        if (!_ref.read(isDemoModeProvider)) {
+          final orderKey = 'category_order_$activeBudgetId';
+          unawaited(
+            SharedPreferences.getInstance()
+                .then((prefs) => prefs.setStringList(orderKey, _customOrder))
+                .catchError((_) => false),
+          );
+        }
+      }
+      final baseList = updatedUnallocated != null
+          ? state.map((cat) => cat.id == updatedUnallocated!.id ? updatedUnallocated : cat).toList()
+          : [...state];
+      if (!baseList.any((cat) => cat.id == created.id)) {
+        final newList = [...baseList, created];
         _applyOrderAndSetState(newList);
       } else {
-        _applyOrderAndSetState([...state]);
+        _applyOrderAndSetState(baseList);
       }
       unawaited(pbService.syncVaultToCloud().catchError((_) {}));
       return created;
@@ -333,12 +366,14 @@ class CategoriesNotifier extends StateNotifier<List<Category>> {
     final unallocated = state.where((cat) => cat.isUnallocated).toList();
     state = [...unallocated, ...otherCats];
 
-    unawaited(
-      SharedPreferences.getInstance()
-          .then((prefs) => prefs.setStringList(orderKey, _customOrder))
-          .catchError((_) => false),
-    );
-    unawaited(_pbService.syncVaultToCloud().catchError((_) {}));
+    if (!_ref.read(isDemoModeProvider)) {
+      unawaited(
+        SharedPreferences.getInstance()
+            .then((prefs) => prefs.setStringList(orderKey, _customOrder))
+            .catchError((_) => false),
+      );
+      unawaited(_pbService.syncVaultToCloud().catchError((_) {}));
+    }
   }
 
   void _cleanup() {
